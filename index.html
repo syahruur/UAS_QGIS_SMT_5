@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG Desa Pecangaan - Pemetaan Infrastruktur</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet Routing Machine CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+</head>
+
+<body>
+    <!-- Splash Screen / Loader -->
+    <div id="loader">
+        <div class="loader-content">
+            <i class="fa-solid fa-map-location-dot fa-beat" style="font-size: 3rem; color: #2ECC71;"></i>
+            <h3>Memuat Peta...</h3>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-map"></i>
+            </div>
+            <span>SIG Desa Pecangaan</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><a href="#" id="nav-data"><i class="fa-solid fa-database"></i> Data</a></li>
+            <li><a href="#"><i class="fa-solid fa-chart-pie"></i> Statistik</a></li>
+            <li><a href="#" id="nav-settings"><i class="fa-solid fa-gear"></i> Pengaturan</a></li>
+            <li><a href="#" id="nav-login" class="btn-login">Login</a></li>
+        </ul>
+        <div class="user-profile">
+            <img src="https://ui-avatars.com/api/?name=Admin&background=2ECC71&color=fff" alt="Admin">
+        </div>
+        <div class="hamburger">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Left Sidebar: Layer Control -->
+        <aside class="sidebar-left">
+            <div class="sidebar-header">
+                <h3>Layer Peta</h3>
+                <p>Atur tampilan peta</p>
+            </div>
+
+            <!-- Search Box -->
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Cari lokasi...">
+            </div>
+
+            <div class="layer-list">
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-vector-square" style="color: #34495E;"></i>
+                        <span>Batas Wilayah</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-batas" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-road" style="color: #34495E;"></i>
+                        <span>Jalan Desa</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-jalan" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-building-flag" style="color: #34495E;"></i>
+                        <span>Pemerintahan</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-kantor" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-hospital" style="color: #E74C3C;"></i>
+                        <span>Kesehatan</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-kesehatan" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-cart-shopping" style="color: #F39C12;"></i>
+                        <span>Ekonomi</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-ekonomi" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-school" style="color: #E67E22;"></i>
+                        <span>Sekolah</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-sekolah" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-mosque" style="color: #27AE60;"></i>
+                        <span>Masjid</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-masjid" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-heart-pulse" style="color: #E74C3C;"></i>
+                        <span>Posyandu</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-posyandu" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-archway" style="color: #8E44AD;"></i>
+                        <span>Jembatan</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-jembatan" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-tree" style="color: #2ECC71;"></i>
+                        <span>Penggunaan Lahan</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="layer-lahan" checked>
+                        <span class="slider round"></span>
+                    </label>
+                    <div class="layer-item">
+                        <div class="layer-info">
+                            <i class="fa-solid fa-tree" style="color: #2ECC71;"></i>
+                            <span>Penggunaan Lahan</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="layer-lahan" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+        </aside>
+
+        <!-- Center: Map Area -->
+        <main class="map-area">
+            <div id="map"></div>
+
+            <!-- Custom Map Controls -->
+            <div class="map-controls">
+                <button id="btn-locate" title="Lokasi Saya"><i class="fa-solid fa-location-crosshairs"></i></button>
+                <button id="btn-reset" title="Reset Tampilan"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+        </main>
+
+        <!-- Right Sidebar: Statistics -->
+        <aside class="sidebar-right">
+            <div class="sidebar-header">
+                <h3>Statistik Desa</h3>
+                <p>Data terkini</p>
+            </div>
+
+            <div class="stat-cards">
+                <div class="card">
+                    <div class="card-icon green-bg">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <div class="card-info">
+                        <h4>Fasilitas Umum</h4>
+                        <h2 id="stat-fasilitas">0</h2>
+                        <p>Unit Terdata</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon blue-bg">
+                        <i class="fa-solid fa-road"></i>
+                    </div>
+                    <div class="card-info">
+                        <h4>Panjang Jalan</h4>
+                        <h2 id="stat-jalan">0</h2>
+                        <p>Kilometer</p>
+                    </div>
+                </div>
+
+                <!-- New: Distribution Chart -->
+                <div class="chart-container" style="margin-top: 2rem; position: relative; height: 250px;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detail Info Panel (Hidden by default) -->
+            <div id="detail-panel" class="detail-panel" style="display: none;">
+                <div class="sidebar-header" style="margin-top: 2rem;">
+                    <h3>Detail Objek</h3>
+                    <p>Informasi terpilih</p>
+                </div>
+                <div id="detail-content" class="detail-content">
+                    <!-- Content will be injected here -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Sistem Informasi Geografis Desa. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Modals -->
+
+    <!-- 1. Settings Modal -->
+    <div id="modal-settings" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Pengaturan</h3>
+                <span class="close-modal" data-target="modal-settings">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <span>Mode Gelap</span>
+                    <label class="switch">
+                        <input type="checkbox" id="setting-darkmode">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span>Animasi Peta</span>
+                    <label class="switch">
+                        <input type="checkbox" id="setting-animation" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span>Tampilkan Label</span>
+                    <label class="switch">
+                        <input type="checkbox" id="setting-labels" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" id="btn-save-settings">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Login Modal -->
+    <div id="modal-login" class="modal">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h3>Login Admin</h3>
+                <span class="close-modal" data-target="modal-login">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" placeholder="admin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" placeholder="******" required>
+                    </div>
+                    <button type="submit" class="btn-login-submit">Masuk</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Data Table Modal -->
+    <div id="modal-data" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>Data Infrastruktur</h3>
+                <button class="btn-add-data" id="btn-add-data"><i class="fa-solid fa-plus"></i> Tambah Data</button>
+                <span class="close-modal" data-target="modal-data">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table id="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Objek</th>
+                                <th>Kategori</th>
+                                <th>Koordinat</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- 4. Form Data Modal (Create/Edit) -->
+    <div id="modal-form" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-form-title">Tambah Data</h3>
+                <span class="close-modal" data-target="modal-form">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="data-form">
+                    <input type="hidden" id="edit-id">
+                    <div class="form-group">
+                        <label>Nama Objek</label>
+                        <input type="text" id="input-nama" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="input-kategori" required>
+                            <option value="Pemerintahan">Pemerintahan</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Ekonomi">Ekonomi</option>
+                            <option value="Sekolah">Sekolah</option>
+                            <option value="Masjid">Masjid</option>
+                            <option value="Posyandu">Posyandu</option>
+                            <option value="Jembatan">Jembatan</option>
+                            <option value="Lahan">Penggunaan Lahan</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Latitude</label>
+                            <input type="number" step="any" id="input-lat" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Longitude</label>
+                            <input type="number" step="any" id="input-lng" required>
+                        </div>
+                    </div>
+                    <!-- Helper to pick from map could be added later -->
+                    <div class="modal-footer">
+                        <button type="submit" class="btn-save">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Leaflet Routing Machine JS -->
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>

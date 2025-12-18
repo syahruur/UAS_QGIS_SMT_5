@@ -1,0 +1,23 @@
+[
+    {
+        "id": 16252435,
+        "name": "Kantor Desa Pecangaan",
+        "category": "Pemerintahan",
+        "lat": -6.6523,
+        "lng": 110.7432
+    },
+    {
+        "id": 16252436,
+        "name": "Puskesmas Pecangaan",
+        "category": "Kesehatan",
+        "lat": -6.6550,
+        "lng": 110.7450
+    },
+    {
+        "id": 16252437,
+        "name": "Pasar Tradisional",
+        "category": "Ekonomi",
+        "lat": -6.6500,
+        "lng": 110.7460
+    }
+]
